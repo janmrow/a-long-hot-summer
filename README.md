@@ -119,7 +119,9 @@ from scratch:
 make db-reset
 ```
 
-This deletes the local database and is intentionally destructive.
+This deletes the local database and is intentionally destructive. It only manages the default
+`backend/albums.sqlite3`; when `DATABASE_URL` is overridden, `make db-reset` refuses to delete
+anything so that a custom database cannot be removed by accident.
 
 ## Run the application locally
 
@@ -212,18 +214,19 @@ make test
 ```bash
 make lint           # Ruff lint for backend, ESLint for frontend
 make format         # Format backend code with Ruff
-make typecheck      # TypeScript type checking
+make typecheck      # TypeScript type checking for frontend and E2E
 make build          # Frontend production build
-make check          # All gates used by CI, including both test suites
+make check          # All non-Docker gates used by CI, including both test suites
 ```
 
 GitHub Actions runs on every pull request and on pushes to `main`:
 
 1. **Backend**: locked uv install, Ruff lint, Ruff format check and pytest.
 2. **Frontend**: locked npm install, ESLint, TypeScript type check and production build.
-3. **End-to-end**: installs all locked dependencies and Playwright Chromium, recreates the isolated
-   E2E database, builds the frontend and runs Playwright. Diagnostic artifacts are uploaded when the
-   job fails.
+3. **Docker images**: validates the Compose file and builds both container images.
+4. **End-to-end**: installs all locked dependencies and Playwright Chromium, type-checks the E2E
+   sources, recreates the isolated E2E database, builds the frontend and runs Playwright. Diagnostic
+   artifacts are uploaded when the job fails.
 
 No coverage or mutation-score thresholds are enforced at this stage.
 

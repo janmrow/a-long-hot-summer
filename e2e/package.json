@@ -6,9 +6,12 @@
   "scripts": {
     "pretest": "node scripts/prepare-db.mjs && npm --prefix ../frontend run build",
     "test": "playwright test",
-    "test:headed": "playwright test --headed"
+    "test:headed": "playwright test --headed",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3"
   }
 }
