@@ -10,8 +10,7 @@ def reset_database(settings: Settings, database_path: Path) -> None:
     """Delete the default local database, refusing custom configurations."""
     if settings.database_url != DEFAULT_DATABASE_URL:
         raise SystemExit(
-            "Refusing to reset a custom database. "
-            f"DATABASE_URL is set to {settings.database_url!r}."
+            "Refusing to reset a custom database. Unset DATABASE_URL to reset the local database."
         )
     database_path.unlink(missing_ok=True)
 
