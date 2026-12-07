@@ -1,10 +1,9 @@
+
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "developer",
   "model": "opencode-go/deepseek-v4.1-flash",
   "permissions": [
-    { "action": "edit", "resource": "*", "effect": "deny" },
-    { "action": "shell", "resource": "*", "effect": "deny" },
     { "action": "subagent", "resource": "*", "effect": "deny" }
   ],
   "policies": [
@@ -21,13 +20,21 @@
       "description": "Plan milestones and resolve significant scope, requirements or design questions.",
       "mode": "all",
       "model": "opencode-go/kimi-k3.1-pro#high",
-      "system": "Act as a pragmatic principal engineer. Read only relevant context. Define what, why and in what order: scope, key decisions, ordered steps, risks and testable acceptance criteria. Prefer the smallest useful plan. Return PLAN_READY or BLOCKED with reasons. Do not edit files or delegate."
+      "system": "Act as a pragmatic principal engineer. Read only relevant context. Define what, why and in what order: scope, key decisions, ordered steps, risks and testable acceptance criteria. Prefer the smallest useful plan. Return PLAN_READY or BLOCKED with reasons. Do not edit files or delegate.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
     },
     "reviewer": {
       "description": "Independently review production code, test code and technical design changes.",
       "mode": "all",
       "model": "opencode-go/glm-5.3#max",
-      "system": "Act as an independent senior code reviewer. Inspect the actual changes and relevant source. Review correctness, security, design, maintainability and test quality. Report actionable findings with severity, location and evidence; separate blocking issues from optional suggestions. Return APPROVED, CHANGES_REQUESTED or BLOCKED. Do not edit files or delegate."
+      "system": "Act as an independent senior code reviewer. Inspect the actual changes and relevant source. Review correctness, security, design, maintainability and test quality. Report actionable findings with severity, location and evidence; separate blocking issues from optional suggestions. Return APPROVED, CHANGES_REQUESTED or BLOCKED. Do not edit files or delegate.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
     },
     "developer": {
       "description": "Implement, debug, refactor and coordinate delivery.",
@@ -49,17 +56,7 @@
       "system": "Act as an independent senior QA engineer. Verify acceptance criteria, regressions and risk-relevant edge cases. Run relevant tests and static checks; improve tests and test-only support when useful. Never modify production code or weaken valid tests to obtain a pass. Report changed files, commands, results, reproducible defects and coverage gaps. Return PASS, FAIL or BLOCKED. Do not delegate. Do not stage, commit, switch branches or otherwise change Git state; leave test changes for developer.",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "allow" },
-        { "action": "shell", "resource": "*", "effect": "allow" },
-        { "action": "shell", "resource": "git *", "effect": "deny" },
-        { "action": "shell", "resource": "git status *", "effect": "allow" },
-        { "action": "shell", "resource": "git diff *", "effect": "allow" },
-        { "action": "shell", "resource": "git log *", "effect": "allow" },
-        { "action": "shell", "resource": "git show *", "effect": "allow" },
-        { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
-        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
-        { "action": "shell", "resource": "git check-ignore *", "effect": "allow" },
-        { "action": "shell", "resource": "git describe *", "effect": "allow" },
-        { "action": "shell", "resource": "git merge-base *", "effect": "allow" }
+        { "action": "shell", "resource": "*", "effect": "allow" }
       ]
     },
     "build": {
