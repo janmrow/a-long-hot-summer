@@ -141,7 +141,8 @@ make dev
 ```
 
 Press `Ctrl+C` to stop both processes. Alternatively, run `make backend-dev` and `make frontend-dev`
-in two terminals.
+in two terminals. `make dev` first applies pending migrations and seeds the canonical data, so it
+behaves like running `make db-init` before starting the servers.
 
 - Frontend: <http://localhost:5173>
 - Track page: <http://localhost:5173/tracks/beautiful>
@@ -176,7 +177,8 @@ make compose-up
 
 The frontend is built and served by Nginx, which proxies `/api/` to the backend. The backend runs
 Alembic and the seed on startup and stores SQLite data in the `backend-data` volume. Stop the stack
-with `make compose-down`; remove the data volume and start fresh with `make compose-reset`.
+with `make compose-down`. `make compose-reset` stops the stack and deletes the data volume; run
+`make compose-up` again to start from an empty database.
 
 Docker is optional; the local workflow above does not require it.
 
