@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from app.models import Album, Track
 from app.seed import seed
@@ -50,8 +50,8 @@ def test_unknown_track_returns_404(client: TestClient) -> None:
 
 def test_album_returns_404_when_database_is_empty(app: FastAPI, client: TestClient) -> None:
     with app.state.session_factory() as session:
-        session.query(Track).delete()
-        session.query(Album).delete()
+        session.execute(delete(Track))
+        session.execute(delete(Album))
         session.commit()
 
     response = client.get("/api/v1/album")
