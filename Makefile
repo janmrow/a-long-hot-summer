@@ -27,9 +27,9 @@ help:
 		'  make test-e2e         Run Playwright against the real stack' \
 		'  make lint             Run backend and frontend linters' \
 		'  make format           Format backend code with Ruff' \
-		'  make typecheck        Type-check the frontend' \
+		'  make typecheck        Type-check frontend and E2E TypeScript' \
 		'  make build            Build the frontend for production' \
-		'  make check            Run every quality gate used by CI' \
+		'  make check            Run every non-Docker quality gate used by CI' \
 		'' \
 		'Docker Compose:' \
 		'  make compose-up       Build and start the application with Compose' \
@@ -57,7 +57,7 @@ db-seed:
 db-init: db-migrate db-seed
 
 db-reset:
-	rm -f backend/albums.sqlite3
+	cd backend && $(UV) run python -m app.reset_db
 	$(MAKE) db-init
 
 backend-dev:
@@ -98,6 +98,7 @@ frontend-lint:
 
 typecheck:
 	cd frontend && $(NPM) run typecheck
+	cd e2e && $(NPM) run typecheck
 
 build:
 	cd frontend && $(NPM) run build
