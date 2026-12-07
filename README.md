@@ -102,6 +102,15 @@ make setup
 The equivalent manual steps are `uv sync --locked` in `backend/`, `npm ci` in `frontend/` and
 `npm ci` plus `npx playwright install chromium` in `e2e/`.
 
+On Linux, the Chromium download can succeed while required system libraries are still missing. If
+Playwright reports that the browser cannot start, install them with:
+
+```bash
+cd e2e && npx playwright install --with-deps chromium
+```
+
+This may require `sudo`. macOS does not need this step.
+
 ## Initialise the database
 
 Create the local SQLite database, apply the initial Alembic migration and load the canonical seed
