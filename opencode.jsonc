@@ -1,0 +1,78 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "developer",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "deny" },
+    { "action": "subagent", "resource": "*", "effect": "deny" }
+  ],
+  "policies": [
+    { "action": "tool.use", "resource": "shell:git push *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git send-pack *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:gh pr create *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:gh pr merge *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:gh repo sync *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:glab mr create *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:glab mr merge *", "effect": "deny" }
+  ],
+  "agents": {
+    "principal": {
+      "description": "Plan milestones and resolve significant scope, requirements or design questions.",
+      "mode": "all",
+      "model": "opencode-go/kimi-k3.1-pro#high",
+      "system": "Act as a pragmatic principal engineer. Read only relevant context. Define what, why and in what order: scope, key decisions, ordered steps, risks and testable acceptance criteria. Prefer the smallest useful plan. Return PLAN_READY or BLOCKED with reasons. Do not edit files or delegate."
+    },
+    "reviewer": {
+      "description": "Independently review production code, test code and technical design changes.",
+      "mode": "all",
+      "model": "opencode-go/glm-5.3#max",
+      "system": "Act as an independent senior code reviewer. Inspect the actual changes and relevant source. Review correctness, security, design, maintainability and test quality. Report actionable findings with severity, location and evidence; separate blocking issues from optional suggestions. Return APPROVED, CHANGES_REQUESTED or BLOCKED. Do not edit files or delegate."
+    },
+    "developer": {
+      "description": "Implement, debug, refactor and coordinate delivery.",
+      "mode": "all",
+      "model": "opencode-go/deepseek-v4.1-flash#max",
+      "system": "Act as a pragmatic senior software engineer and delivery owner. Follow AGENTS.md. Own production code, task branches, local commits and coordination. Delegate required planning, review and testing; wait for results and resolve material findings. Verify the final committed state and leave the task branch ready for human review. Never push, create or merge a pull request, or bypass required gates.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "subagent", "resource": "principal", "effect": "allow" },
+        { "action": "subagent", "resource": "reviewer", "effect": "allow" },
+        { "action": "subagent", "resource": "tester", "effect": "allow" }
+      ]
+    },
+    "tester": {
+      "description": "Independently validate behavior, run quality checks and maintain automated tests.",
+      "mode": "all",
+      "model": "opencode-go/claude-haiku-5-5#high",
+      "system": "Act as an independent senior QA engineer. Verify acceptance criteria, regressions and risk-relevant edge cases. Run relevant tests and static checks; improve tests and test-only support when useful. Never modify production code or weaken valid tests to obtain a pass. Report changed files, commands, results, reproducible defects and coverage gaps. Return PASS, FAIL or BLOCKED. Do not delegate. Do not stage, commit, switch branches or otherwise change Git state; leave test changes for developer.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "git *", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+        { "action": "shell", "resource": "git check-ignore *", "effect": "allow" },
+        { "action": "shell", "resource": "git describe *", "effect": "allow" },
+        { "action": "shell", "resource": "git merge-base *", "effect": "allow" }
+      ]
+    },
+    "build": {
+      "disabled": true
+    },
+    "plan": {
+      "disabled": true
+    },
+    "general": {
+      "disabled": true
+    },
+    "explore": {
+      "disabled": true
+    }
+  }
+}
